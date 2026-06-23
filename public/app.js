@@ -70,9 +70,9 @@ authToggleLink.addEventListener('click', (e) => {
     e.preventDefault();
     isLoginMode = !isLoginMode;
     nameGroup.style.display = isLoginMode ? 'none' : 'block';
-    authSubmitBtn.innerText = isLoginMode ? 'Login' : 'Register An Account';
+    authSubmitBtn.innerText = isLoginMode ? 'Sign In' : 'Create Account';
     authToggleText.innerText = isLoginMode ? "Don't have an account?" : "Already have an account?";
-    authToggleLink.innerText = isLoginMode ? "Register" : "Login";
+    authToggleLink.innerText = isLoginMode ? "Create one" : "Sign in";
 });
 
 authForm.addEventListener('submit', async (e) => {
@@ -107,7 +107,13 @@ onAuthStateChanged(auth, (user) => {
         currentUser = user;
         authView.style.display = 'none';
         appView.style.display = 'block';
-        userNameDisplay.innerText = user.displayName || "Student";
+        const displayName = user.displayName || "Student";
+        userNameDisplay.innerText = displayName;
+        // Set avatar initials
+        const avatarEl = document.getElementById('user-avatar-initials');
+        if (avatarEl) {
+            avatarEl.textContent = displayName.charAt(0).toUpperCase();
+        }
         initRealtimeListeners(user.uid);
     } else {
         currentUser = null;
@@ -230,18 +236,29 @@ function calculateFinalBalancing(incomes, expenses) {
 function renderHistoryTable(logs) {
     tableBody.innerHTML = '';
     if (logs.length === 0) {
-        tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No entries recorded yet.</td></tr>`;
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="5">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        No transactions recorded yet. Add your first entry to get started.
+                    </div>
+                </td>
+            </tr>`;
         return;
     }
     logs.forEach(log => {
         const tr = document.createElement('tr');
-        const badgeColor = log.type === 'Income' ? 'var(--accent-green)' : 'var(--accent-red)';
+        const isIncome = log.type === 'Income';
+        const badgeClass = isIncome ? 'income-badge' : 'expense-badge';
+        const badgeIcon = isIncome ? '↑' : '↓';
+        const amountColor = isIncome ? 'var(--income)' : 'var(--expense)';
         tr.innerHTML = `
-            <td style="font-weight:600; color:${badgeColor}">${log.type}</td>
-            <td>${log.type === 'Income' ? log.source : log.category}</td>
-            <td>₱${Number(log.amount).toFixed(2)}</td>
-            <td>${log.date}</td>
-            <td><button class="delete-btn" data-id="${log.id}" data-type="${log.type}">Delete</button></td>
+            <td><span class="type-badge ${badgeClass}">${badgeIcon} ${log.type}</span></td>
+            <td>${isIncome ? log.source : log.category}</td>
+            <td style="font-weight:700; color:${amountColor}">₱${Number(log.amount).toFixed(2)}</td>
+            <td class="td-date">${log.date}</td>
+            <td><button class="delete-btn" data-id="${log.id}" data-type="${log.type}">Remove</button></td>
         `;
         tableBody.appendChild(tr);
     });
@@ -398,8 +415,8 @@ generateAiBtn.addEventListener('click', async () => {
         
         const outputJson = await response.json();
         const inferenceContent = outputJson.choices[0].message.content;
-        
         aiOutput.textContent = inferenceContent;
+        aiOutput.classList.add('has-content');
     } catch (err) {
         aiOutput.textContent = `Failed parsing insight recommendations. Reason: ${err.message}. (Double check validity parameters mapping on Groq tokens structures.)`;
     } finally {
