@@ -1,0 +1,10 @@
+# Secrets — never commit the real config
+public/config.js
+
+# Firebase
+.firebase/
+.firebaserc
+
+# OS / editor junk
+.DS_Store
+Thumbs.db

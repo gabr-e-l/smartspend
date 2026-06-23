@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartSpend | Student Financial Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div id="auth-view" class="auth-container">
+        <div class="auth-card">
+            <h2>SmartSpend</h2>
+            <p class="subtitle">Take control of your student budget</p>
+            
+            <form id="auth-form">
+                <div class="form-group" id="name-group" style="display: none;">
+                    <label for="auth-name">Full Name</label>
+                    <input type="text" id="auth-name" placeholder="Juan Dela Cruz">
+                </div>
+                <div class="form-group">
+                    <label for="auth-email">Email Address</label>
+                    <input type="email" id="auth-email" required placeholder="you@university.edu">
+                </div>
+                <div class="form-group">
+                    <label for="auth-password">Password</label>
+                    <input type="password" id="auth-password" required placeholder="••••••••">
+                </div>
+                <button type="submit" id="auth-submit-btn">Login</button>
+            </form>
+            
+            <p class="auth-toggle">
+                <span id="auth-toggle-text">Don't have an account?</span> 
+                <a href="#" id="auth-toggle-link">Register</a>
+            </p>
+        </div>
+    </div>
+
+    <div id="app-view" style="display: none;">
+        <header class="app-header">
+            <div class="logo">SmartSpend</div>
+            <div class="user-profile">
+                <span id="user-display-name">Student</span>
+                <button id="logout-btn" class="btn-secondary">Logout</button>
+            </div>
+        </header>
+
+        <main class="app-container">
+            <aside class="sidebar">
+                <div class="card budget-card">
+                    <h3>Monthly Budget</h3>
+                    <div class="budget-display">₱<span id="display-budget">0.00</span></div>
+                    <form id="budget-form">
+                        <input type="number" id="input-budget" placeholder="Set monthly budget" required min="0">
+                        <button type="submit">Update</button>
+                    </form>
+                </div>
+
+                <div class="card transaction-card">
+                    <h3>Add Transaction</h3>
+                    <div class="tab-container">
+                        <button id="tab-expense" class="tab-btn active">Expense</button>
+                        <button id="tab-income" class="tab-btn">Income</button>
+                    </div>
+                    
+                    <form id="transaction-form">
+                        <div class="form-group">
+                            <label for="tx-amount">Amount (₱)</label>
+                            <input type="number" id="tx-amount" required min="1">
+                        </div>
+                        <div class="form-group" id="category-group">
+                            <label for="tx-category">Category</label>
+                            <select id="tx-category">
+                                <option value="Food">Food</option>
+                                <option value="Transportation">Transportation</option>
+                                <option value="School Expenses">School Expenses</option>
+                                <option value="Entertainment">Entertainment</option>
+                                <option value="Utilities">Utilities</option>
+                                <option value="Others">Others</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="source-group" style="display: none;">
+                            <label for="tx-source">Source</label>
+                            <select id="tx-source">
+                                <option value="Allowance">Allowance</option>
+                                <option value="Scholarship">Scholarship</option>
+                                <option value="Part-time Job">Part-time Job</option>
+                                <option value="Financial Assistance">Financial Assistance</option>
+                                <option value="Other Sources">Other Sources</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="tx-date">Date</label>
+                            <input type="date" id="tx-date" required>
+                        </div>
+                        <button type="submit" class="btn-primary">Save Entry</button>
+                    </form>
+                </div>
+            </aside>
+
+            <section class="main-content">
+                <div class="metrics-grid">
+                    <div class="metric-card income">
+                        <h4>Total Income</h4>
+                        <p>₱<span id="metric-income">0.00</span></p>
+                    </div>
+                    <div class="metric-card expenses">
+                        <h4>Total Expenses</h4>
+                        <p>₱<span id="metric-expenses">0.00</span></p>
+                    </div>
+                    <div class="metric-card balance">
+                        <h4>Remaining Balance</h4>
+                        <p>₱<span id="metric-balance">0.00</span></p>
+                    </div>
+                    <div class="metric-card status">
+                        <h4>Budget Utilization</h4>
+                        <p><span id="metric-utilization">0%</span></p>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="card chart-panel">
+                        <h3>Spending Breakdown</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="expenseChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card ai-panel">
+                        <div class="ai-header">
+                            <h3>AI Financial Recommendations</h3>
+                            <button id="generate-ai-btn" class="btn-ai">Generate Recommendation</button>
+                        </div>
+                        <div id="ai-loading" class="spinner" style="display: none;">Analyzing your habits...</div>
+                        <div id="ai-output" class="ai-content-box">
+                            Click the button above to safely parse your budget metrics via Groq AI.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card history-panel">
+                    <h3>Recent Transactions Log</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Classification</th>
+                                    <th>Amount</th>
+                                    <th>Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script type="module" src="config.js"></script>
+    <script type="module" src="app.js"></script>
+</body>
+</html>
